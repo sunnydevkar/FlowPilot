@@ -1,0 +1,31 @@
+services:
+  celery:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: flowpilot-celery
+    restart: unless-stopped
+    command: ["python", "-m", "celery", "-A", "config", "worker", "-l", "info", "--pool=solo"]
+    env_file:
+      - .env
+    environment:
+      DB_HOST: host.docker.internal
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:7-alpine
+    container_name: flowpilot-redis
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+
+volumes:
+  redis_data:
+    external: true
+    name: 6d4735d2fe0b9eafedf36def4c3916f6d8abf43881100a6c80415911c3e427ea
